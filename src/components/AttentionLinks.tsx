@@ -1,8 +1,11 @@
+import { useI18n } from '../lib/i18n';
+
 interface AttentionLinksProps {
   active: boolean;
 }
 
 export function AttentionLinks({ active }: AttentionLinksProps) {
+  const { t } = useI18n();
   return (
     <svg className="h-28 w-full" viewBox="0 0 560 120" role="img" aria-label="Query Key Value attention link">
       <defs>
@@ -25,7 +28,7 @@ export function AttentionLinks({ active }: AttentionLinksProps) {
         opacity={active ? 0.95 : 0.45}
       />
       <text x="280" y="28" textAnchor="middle" fill={active ? '#7BDFF2' : '#94A3B8'} fontSize="13">
-        Key 匹配强度 → Value 回传
+        {t('Key match strength → Value flows back', 'Key 匹配强度 → Value 回传')}
       </text>
     </svg>
   );

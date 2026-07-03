@@ -2,7 +2,7 @@
 
 An interactive, browser-based game that walks you through what happens inside a Transformer, one step at a time. Instead of reading about attention, you assemble tokens, forge embeddings, match queries against keys, and watch a low-dimensional forward pass produce a next-token probability.
 
-**Play it:** https://yusongcao2004.github.io/transformer-quest/
+**Play it:** https://yusongcao2004.github.io/transformer-quest/ — UI in English, with a built-in 中文 toggle.
 
 I built this to understand Transformer internals by making every stage something you can touch and inspect, rather than a diagram in a paper.
 

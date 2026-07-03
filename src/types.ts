@@ -1,3 +1,8 @@
+export interface Localized {
+  en: string;
+  zh: string;
+}
+
 export type ModuleKey =
   | 'tokens'
   | 'embedding'
@@ -9,16 +14,16 @@ export type ModuleKey =
   | 'nextToken'
   | 'fullTransformer';
 
-export type LevelId = 0 | 1 | 2 | 3 | 4 | 6 | 7 | 8;
+export type LevelId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export interface LevelMeta {
   id: LevelId;
   route: string;
-  title: string;
-  subtitle: string;
+  title: Localized;
+  subtitle: Localized;
   module: ModuleKey;
   xp: number;
-  intro: string[];
+  intro: Localized[];
 }
 
 export interface TokenData {

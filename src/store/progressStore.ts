@@ -27,7 +27,7 @@ export const useProgressStore = create<ProgressState>()(
         const wasCompleted = state.completedLevels.includes(levelId);
         const bestStars = Math.max(state.starsByLevel[levelId] ?? 0, stars);
         const unlocked = new Set([...state.unlockedModules, moduleForLevel(levelId)]);
-        if (levelId === 8) unlocked.add('fullTransformer');
+        if (levelId === 7) unlocked.add('fullTransformer');
         set({
           completedLevels: wasCompleted ? state.completedLevels : [...state.completedLevels, levelId],
           starsByLevel: { ...state.starsByLevel, [levelId]: bestStars },
@@ -37,6 +37,6 @@ export const useProgressStore = create<ProgressState>()(
       },
       resetProgress: () => set({ completedLevels: [], starsByLevel: {}, xp: 0, unlockedModules: [] })
     }),
-    { name: 'transformer-quest-progress' }
+    { name: 'transformer-quest-progress-v2' }
   )
 );
