@@ -1,15 +1,10 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { LevelId, ModuleKey } from '../types';
-import { levels } from '../data/levels';
-import { moduleForLevel } from '../lib/scoring';
+import type { LevelId } from '../types';
 
 interface ProgressState {
   completedLevels: LevelId[];
-  starsByLevel: Partial<Record<LevelId, number>>;
-  xp: number;
-  unlockedModules: ModuleKey[];
-  completeLevel: (levelId: LevelId, stars: number) => void;
+  completeLevel: (levelId: LevelId) => void;
   resetProgress: () => void;
 }
 
@@ -17,26 +12,21 @@ export const useProgressStore = create<ProgressState>()(
   persist(
     (set, get) => ({
       completedLevels: [],
-      starsByLevel: {},
-      xp: 0,
-      unlockedModules: [],
-      completeLevel: (levelId, stars) => {
-        const level = levels.find((item) => item.id === levelId);
-        if (!level) return;
-        const state = get();
-        const wasCompleted = state.completedLevels.includes(levelId);
-        const bestStars = Math.max(state.starsByLevel[levelId] ?? 0, stars);
-        const unlocked = new Set([...state.unlockedModules, moduleForLevel(levelId)]);
-        if (levelId === 7) unlocked.add('fullTransformer');
-        set({
-          completedLevels: wasCompleted ? state.completedLevels : [...state.completedLevels, levelId],
-          starsByLevel: { ...state.starsByLevel, [levelId]: bestStars },
-          xp: wasCompleted ? state.xp : state.xp + level.xp,
-          unlockedModules: Array.from(unlocked)
-        });
+      completeLevel: (levelId) => {
+        const done = get().completedLevels;
+        if (!done.includes(levelId)) set({ completedLevels: [...done, levelId].sort((a, b) => a - b) as LevelId[] });
       },
-      resetProgress: () => set({ completedLevels: [], starsByLevel: {}, xp: 0, unlockedModules: [] })
+      resetProgress: () => set({ completedLevels: [] })
     }),
-    { name: 'transformer-quest-progress-v2' }
+    {
+      name: 'transformer-quest-progress-v2',
+      version: 1,
+      // v0 also stored stars, XP and unlocked modules; only completion carries over.
+      migrate: (persisted) => {
+        const old = persisted as { completedLevels?: unknown } | undefined;
+        const list = Array.isArray(old?.completedLevels) ? old.completedLevels : [];
+        return { completedLevels: list.filter((id): id is LevelId => Number.isInteger(id) && id >= 0 && id <= 7) };
+      }
+    }
   )
 );

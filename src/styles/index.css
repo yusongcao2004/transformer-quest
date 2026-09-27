@@ -3,39 +3,112 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
-  background: #061225;
+  --paper: 247 245 240;
+  --surface: 255 254 251;
+  --sunken: 238 235 228;
+  --fg: 28 27 24;
+  --muted: 92 89 82;
+  --faint: 138 134 125;
+  --line: 28 27 24;
+  --accent: 30 78 140;
+  --accent-strong: 21 60 112;
+  --on-accent: 255 254 251;
+  --q: 176 74 44;
+  --k: 36 99 150;
+  --v: 61 122 78;
+  --good: 47 107 63;
+  --bad: 166 58 43;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: 23 22 20;
+    --surface: 31 30 27;
+    --sunken: 18 17 15;
+    --fg: 234 231 223;
+    --muted: 172 167 157;
+    --faint: 124 120 112;
+    --line: 234 231 223;
+    --accent: 140 175 224;
+    --accent-strong: 170 198 236;
+    --on-accent: 23 22 20;
+    --q: 226 135 104;
+    --k: 122 172 216;
+    --v: 132 188 144;
+    --good: 132 188 144;
+    --bad: 228 124 106;
+    color-scheme: dark;
+  }
+}
+
+html {
+  background: rgb(var(--paper));
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top left, rgba(0, 101, 189, 0.34), transparent 34rem),
-    linear-gradient(135deg, #061225 0%, #0b1f3f 48%, #071628 100%);
+  background: rgb(var(--paper));
+  color: rgb(var(--fg));
+  @apply font-sans;
+  font-feature-settings: 'cv11', 'ss01';
 }
 
 button, input {
   font: inherit;
 }
 
-.chip {
-  @apply rounded-md border border-cyanline/50 bg-white/10 px-3 py-2 text-sm text-white shadow-glow transition;
+::selection {
+  background: rgb(var(--accent) / 0.18);
 }
 
-.panel {
-  @apply rounded-lg border border-white/10 bg-panel/80 shadow-glow backdrop-blur;
+input[type='range'] {
+  accent-color: rgb(var(--accent));
 }
 
-.btn {
-  @apply rounded-md border border-cyanline/50 bg-tum px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-45;
+@layer components {
+  .panel {
+    @apply rounded-xl border border-line/10 bg-surface;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-[rgb(var(--on-accent))]
+      transition-[background-color,transform,opacity] duration-150 ease-out
+      hover:bg-[rgb(var(--accent-strong))] active:scale-[0.98]
+      disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line/15 bg-transparent px-4 py-2 text-sm font-medium text-fg
+      transition-[background-color,border-color,transform] duration-150 ease-out
+      hover:border-line/25 hover:bg-line/[0.04] active:scale-[0.98];
+  }
+
+  .chip {
+    @apply rounded-md border border-line/15 bg-surface px-2.5 py-1.5 font-mono text-[13px] text-fg
+      transition-[background-color,border-color,color] duration-150 ease-out;
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-paper;
+  }
+
+  .eyebrow {
+    @apply font-mono text-xs uppercase tracking-[0.08em] text-faint;
+  }
 }
 
-.btn-secondary {
-  @apply rounded-md border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15;
+:focus-visible {
+  outline: 2px solid rgb(var(--accent) / 0.6);
+  outline-offset: 2px;
 }
 
-.focus-ring {
-  @apply focus:outline-none focus:ring-2 focus:ring-cyanline focus:ring-offset-2 focus:ring-offset-ink;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

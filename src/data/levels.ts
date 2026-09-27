@@ -1,171 +1,115 @@
-import type { Localized, LevelMeta, ModuleKey } from '../types';
-
-export const moduleLabels: Record<ModuleKey, Localized> = {
-  tokens: { en: 'Tokens', zh: 'Token' },
-  embedding: { en: 'Embedding', zh: '向量表示' },
-  position: { en: 'Position', zh: '位置密码' },
-  qkv: { en: 'Q / K / V', zh: '查询/键/值' },
-  attention: { en: 'Self-Attention', zh: '自注意力' },
-  residualNorm: { en: 'Residual + Norm + FFN', zh: '残差 + 归一化 + FFN' },
-  causalMask: { en: 'Causal Mask', zh: '因果遮罩' },
-  nextToken: { en: 'Next Token', zh: '下一个 Token' },
-  fullTransformer: { en: 'Full Transformer', zh: '完整前向传播' }
-};
+import type { LevelMeta } from '../types';
 
 export const levels: LevelMeta[] = [
   {
     id: 0,
-    route: 'token-assembly',
-    title: { en: 'Token Assembly', zh: '句子拆解工厂' },
-    subtitle: {
-      en: 'Split a sentence into pieces the model can actually take in.',
-      zh: '把句子拆成模型能接收的数据块。'
-    },
-    module: 'tokens',
-    xp: 80,
+    route: 'tokens',
+    title: { en: 'Tokens', zh: '切分 token' },
+    subtitle: { en: 'Split a sentence into the pieces a model reads.', zh: '把句子切成模型读得懂的小块。' },
     intro: [
       {
-        en: 'A model never swallows a whole sentence. What it sees first are tokens: words, punctuation, or subword fragments.',
-        zh: '模型不会直接吞下一整句话。它先看到的是 token：词、标点，或被拆开的子词片段。'
-      },
-      {
-        en: 'Pick the correct tokens and send them into the Transformer core.',
-        zh: '选择正确 token，让它们流入 Transformer 核心。'
+        en: 'A model never sees a sentence as one string. It first cuts the text into tokens: whole words, punctuation marks, or pieces of longer words.',
+        zh: '模型从来不会把一句话当作一整串文字来读。它先把文本切成 token：可能是整个单词、标点，或者长单词的一部分。'
       }
     ]
   },
   {
     id: 1,
-    route: 'embedding-forge',
-    title: { en: 'Embedding Forge', zh: '向量锻造台' },
-    subtitle: {
-      en: 'Turn tokens into vectors you can compute with.',
-      zh: '把 token 转换成可计算的向量。'
-    },
-    module: 'embedding',
-    xp: 100,
+    route: 'embeddings',
+    title: { en: 'Embeddings', zh: '词向量' },
+    subtitle: { en: 'Every token becomes a list of numbers.', zh: '每个 token 都变成一串数字。' },
     intro: [
       {
-        en: 'Tokens are just symbols — what a Transformer actually computes with are vectors.',
-        zh: 'Token 只是符号，Transformer 真正计算的是向量。'
+        en: 'The model cannot compute with the word “opens”. It looks the token up in a table and gets a vector. In this course every vector has five numbers.',
+        zh: '模型没法直接拿 “opens” 这个词做计算。它会去一张表里查这个 token，得到一个向量。本课程里每个向量都有 5 个数。'
       },
       {
-        en: 'Tokens with similar meanings tend to land in nearby regions of the vector space.',
-        zh: '相近含义的 token 往往会被放到更接近的向量区域。'
+        en: 'Words that are used in similar ways end up with vectors that point in similar directions.',
+        zh: '用法相近的词，向量的方向也会相近。'
       }
     ]
   },
   {
     id: 2,
-    route: 'position-signal',
-    title: { en: 'Position Signal', zh: '位置密码' },
-    subtitle: {
-      en: 'Give identical tokens a sense of order.',
-      zh: '给相同 token 加上顺序信息。'
-    },
-    module: 'position',
-    xp: 100,
+    route: 'position',
+    title: { en: 'Position', zh: '位置编码' },
+    subtitle: { en: 'Tell the model which word came first.', zh: '让模型知道谁在前、谁在后。' },
     intro: [
       {
-        en: 'Self-attention is naturally a set operation — it has no built-in idea of who comes first.',
-        zh: 'Self-Attention 天然更像一个集合操作，不自动知道谁在前谁在后。'
+        en: 'Attention compares every token with every other token, but nothing in that comparison says where a token sits. Without extra help, “dog bites man” and “man bites dog” look the same.',
+        zh: '注意力会把每个 token 和其他所有 token 比较，但这种比较本身不包含位置。不加处理的话，“dog bites man” 和 “man bites dog” 看起来是一样的。'
       },
       {
-        en: 'With the position signal switched on, identical tokens carry distinct position tags.',
-        zh: '打开位置密码后，相同 token 会携带不同位置标记。'
+        en: 'The fix is to add a small position vector to each token vector before anything else happens.',
+        zh: '解决办法是：在一切计算之前，给每个 token 的向量加上一个小的位置向量。'
       }
     ]
   },
   {
     id: 3,
-    route: 'qkv-arena',
-    title: { en: 'Q / K / V Matching Arena', zh: 'Q / K / V Matching Arena' },
-    subtitle: {
-      en: 'Ask with a Query, match with a Key, fetch with a Value.',
-      zh: '用 Query 找问题，用 Key 匹配，用 Value 取回内容。'
-    },
-    module: 'qkv',
-    xp: 120,
+    route: 'query-key-value',
+    title: { en: 'Query, Key, Value', zh: 'Query、Key 与 Value' },
+    subtitle: { en: 'Score how well one token’s question matches another token’s answer.', zh: '算出一个 token 的“问题”和另一个 token 的“答案”有多匹配。' },
     intro: [
       {
-        en: 'A Query is what the current token wants to know. A Key is what another token can be matched on. A Value is what actually flows back once attention locks on.',
-        zh: 'Query / Q 表示当前 token 想找什么信息。Key / K 表示其他 token 能匹配什么问题。Value / V 是被关注后真正传回来的内容。'
+        en: 'Each token is multiplied by three weight matrices. The query says what the token is looking for, the key says what it offers, and the value is what it hands over if chosen.',
+        zh: '每个 token 都要分别乘上三个权重矩阵。Query 表示它在找什么，Key 表示它能提供什么，Value 是它被选中后真正交出去的内容。'
+      },
+      {
+        en: 'How well a query matches a key is just their dot product: multiply the numbers pairwise and add them up.',
+        zh: 'Query 和 Key 的匹配程度就是它们的点积：对应位置的数两两相乘，再全部加起来。'
       }
     ]
   },
   {
     id: 4,
-    route: 'attention-lab',
-    title: { en: 'Self-Attention Lab', zh: '注意力实验室' },
-    subtitle: {
-      en: 'Compute real scores, softmax weights, and the weighted sum.',
-      zh: '真实计算 score、softmax 权重和加权汇总。'
-    },
-    module: 'attention',
-    xp: 140,
+    route: 'self-attention',
+    title: { en: 'Self-attention', zh: '自注意力' },
+    subtitle: { en: 'Turn scores into weights and mix the values.', zh: '把分数变成权重，再按权重混合 Value。' },
     intro: [
       {
-        en: 'Attention scores come from how well a Query matches a Key. Softmax turns scores into weights, and Values are summed by those weights.',
-        zh: 'Attention score 来自 Query 与 Key 的匹配程度。Softmax 把分数变成权重，Value 再按权重汇总。'
+        en: 'Scores are divided by √d and passed through softmax, which turns them into positive weights that add up to 1. The token’s new vector is the weighted sum of all the values.',
+        zh: '分数先除以 √d，再经过 softmax，变成加起来等于 1 的正数权重。这个 token 的新向量，就是所有 Value 按这些权重加起来的结果。'
       }
     ]
   },
   {
     id: 5,
-    route: 'block-workshop',
-    title: { en: 'Residual + Norm + FFN Workshop', zh: 'Residual + Norm + FFN Workshop' },
-    subtitle: {
-      en: 'Repair the information circuit of a Transformer block.',
-      zh: '修复 Transformer Block 的信息电路。'
-    },
-    module: 'residualNorm',
-    xp: 130,
+    route: 'block',
+    title: { en: 'The Transformer block', zh: 'Transformer 块' },
+    subtitle: { en: 'Residual paths, normalization and the feed-forward layer.', zh: '残差连接、归一化和前馈层。' },
     intro: [
       {
-        en: 'Attention lets tokens exchange context; the FFN keeps processing each token on its own.',
-        zh: 'Attention 负责 token 之间交换上下文，FFN 负责每个 token 内部继续加工。'
-      },
-      {
-        en: 'The residual connection preserves the original signal path, and layer normalization keeps the scale of the numbers stable.',
-        zh: 'Residual Connection 保留原信息路径，Layer Normalization 稳定数值尺度。'
+        en: 'Attention is only the first half of a block. Its output is added back onto the input (the residual path), normalized, passed through a small feed-forward network one token at a time, then added and normalized again.',
+        zh: '注意力只是一个块的前半部分。它的输出会加回原来的输入（残差连接），然后做归一化，再逐个 token 送进一个小的前馈网络，最后再相加、再归一化一次。'
       }
     ]
   },
   {
     id: 6,
     route: 'causal-mask',
-    title: { en: 'Causal Mask Escape Room', zh: '禁止偷看未来' },
-    subtitle: {
-      en: 'Make a decoder-only model see only the past.',
-      zh: '让 decoder-only 模型只能看见前文。'
-    },
-    module: 'causalMask',
-    xp: 130,
+    title: { en: 'The causal mask', zh: '因果遮罩' },
+    subtitle: { en: 'Stop each position from reading ahead.', zh: '不让任何位置提前看到后面的词。' },
     intro: [
       {
-        en: 'A GPT-style model must not see the future answer while learning to predict the next token.',
-        zh: 'GPT 类模型训练预测下一个 token 时，不能看见未来答案。'
+        en: 'During training the model sees the whole sentence at once and learns to predict each next word. If position 3 could attend to position 4, it would simply read the answer.',
+        zh: '训练时模型一次看到整句话，要学会预测每个位置的下一个词。如果第 3 个位置能关注到第 4 个位置，它就直接看到答案了。'
       },
       {
-        en: 'The triangular causal mask blanks out the future region of the attention matrix.',
-        zh: '三角形 Causal Mask 会屏蔽 attention matrix 的未来区域。'
+        en: 'The causal mask sets those future scores to −∞ before softmax, so their weights become exactly 0.',
+        zh: '因果遮罩会在 softmax 之前把这些“未来”的分数设成 −∞，这样它们的权重就正好是 0。'
       }
     ]
   },
   {
     id: 7,
     route: 'next-token',
-    title: { en: 'Next Token Prediction', zh: '让模型开口' },
-    subtitle: {
-      en: 'Assemble a complete low-dimensional forward pass.',
-      zh: '组装完整低维 forward pass。'
-    },
-    module: 'nextToken',
-    xp: 170,
+    title: { en: 'The next token', zh: '预测下一个词' },
+    subtitle: { en: 'Run the whole model and read off a prediction.', zh: '把整个模型跑一遍，得到预测结果。' },
     intro: [
       {
-        en: 'The next-token probability is not a canned animation. Here a low-dimensional hidden representation, output projection, logits and softmax form a computation chain you can trace end to end.',
-        zh: '下一 token 概率不是随便动画出来的。这里用低维 hidden representation、output projection、logits 和 softmax 组成可追踪计算链条。'
+        en: 'The vector at the last position is multiplied by an output matrix to get one score (a logit) per candidate word. Softmax turns the logits into probabilities.',
+        zh: '最后一个位置的向量会乘上一个输出矩阵，给每个候选词算出一个分数（logit）。softmax 再把这些 logit 变成概率。'
       }
     ]
   }

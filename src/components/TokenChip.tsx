@@ -1,5 +1,3 @@
-import { motion } from 'framer-motion';
-
 interface TokenChipProps {
   label: string;
   active?: boolean;
@@ -8,15 +6,18 @@ interface TokenChipProps {
 }
 
 export function TokenChip({ label, active, disabled, onClick }: TokenChipProps) {
+  const interactive = Boolean(onClick) && !disabled;
   return (
-    <motion.button
-      whileTap={{ scale: 0.95 }}
-      whileHover={disabled ? undefined : { y: -2 }}
+    <button
+      type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`chip focus-ring ${active ? 'border-emerald-300 bg-emerald-400/20' : ''} ${disabled ? 'opacity-45' : ''}`}
+      aria-pressed={active}
+      className={`chip focus-ring ${active ? 'border-accent/40 bg-accent/[0.08] text-accent' : ''} ${
+        interactive ? 'hover:border-line/30 hover:bg-line/[0.03] active:scale-[0.97]' : 'cursor-default'
+      } ${disabled ? 'opacity-40' : ''}`}
     >
       {label}
-    </motion.button>
+    </button>
   );
 }

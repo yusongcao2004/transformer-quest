@@ -1,125 +1,157 @@
-import { useMemo, useState } from 'react';
-import { levels, moduleLabels } from './data/levels';
+import { useEffect } from 'react';
+import { levels } from './data/levels';
 import { useProgressStore } from './store/progressStore';
-import type { LevelId } from './types';
-import { ModuleCard } from './components/ModuleCard';
-import { useI18n } from './lib/i18n';
-import { Level0TokenAssembly } from './levels/Level0TokenAssembly';
-import { Level1EmbeddingForge } from './levels/Level1EmbeddingForge';
-import { Level2PositionSignal } from './levels/Level2PositionSignal';
-import { Level3QKVMatching } from './levels/Level3QKVMatching';
-import { Level4SelfAttentionLab } from './levels/Level4SelfAttentionLab';
-import { Level5BlockWorkshop } from './levels/Level5BlockWorkshop';
-import { Level6CausalMask } from './levels/Level6CausalMask';
-import { Level7NextToken } from './levels/Level7NextToken';
+import { HeroAttention } from './components/HeroAttention';
+import { LanguageToggle } from './components/LanguageToggle';
+import { syncDocumentLang, useI18n } from './lib/i18n';
+import { hrefFor, useRoute } from './lib/router';
+import { Lesson0Tokens } from './lessons/Lesson0Tokens';
+import { Lesson1Embeddings } from './lessons/Lesson1Embeddings';
+import { Lesson2Position } from './lessons/Lesson2Position';
+import { Lesson3QKV } from './lessons/Lesson3QKV';
+import { Lesson4Attention } from './lessons/Lesson4Attention';
+import { Lesson5Block } from './lessons/Lesson5Block';
+import { Lesson6Mask } from './lessons/Lesson6Mask';
+import { Lesson7NextToken } from './lessons/Lesson7NextToken';
 
-function HomePage({ onStart, onOpenLevel }: { onStart: () => void; onOpenLevel: (id: LevelId) => void }) {
-  const { completedLevels, starsByLevel, xp, unlockedModules, resetProgress } = useProgressStore();
-  const { lang, setLang, t, tl } = useI18n();
-  const progress = Math.round((completedLevels.length / levels.length) * 100);
+const LESSONS = [Lesson0Tokens, Lesson1Embeddings, Lesson2Position, Lesson3QKV, Lesson4Attention, Lesson5Block, Lesson6Mask, Lesson7NextToken];
+
+function StatusMark({ done }: { done: boolean }) {
+  if (done)
+    return (
+      <svg width="16" height="16" viewBox="0 0 16 16" className="text-good" aria-label="done">
+        <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" className="text-faint transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-fg" aria-hidden>
+      <path d="M5.5 3 9.5 7l-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function HomePage() {
+  const { completedLevels, resetProgress } = useProgressStore();
+  const { t, tl } = useI18n();
+  const doneCount = levels.filter((level) => completedLevels.includes(level.id)).length;
   const nextLevel = levels.find((level) => !completedLevels.includes(level.id)) ?? levels[0];
-  const weakest = useMemo(() => {
-    const low = levels.find((level) => (starsByLevel[level.id] ?? 3) < 3);
-    return low ? tl(low.title) : t('None yet — keep pushing the core path', '暂无，继续推进核心路径');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [starsByLevel, lang]);
+  const reset = () => {
+    if (window.confirm(t('Clear all chapter progress on this device?', '清除本设备上的全部学习进度？'))) resetProgress();
+  };
 
   return (
-    <main className="mx-auto grid min-h-screen w-full max-w-[1120px] gap-6 px-8 py-8">
-      <section className="panel grid gap-8 p-8 lg:grid-cols-[1.2fr_0.8fr]">
-        <div>
-          <div className="flex items-center justify-between">
-            <div className="text-sm font-semibold uppercase tracking-[0.24em] text-cyanline">Transformer Quest</div>
-            <button className="btn-secondary focus-ring" onClick={() => setLang(lang === 'en' ? 'zh' : 'en')}>
-              {lang === 'en' ? '中文' : 'EN'}
-            </button>
-          </div>
-          <h1 className="mt-4 text-5xl font-black leading-tight text-white">
-            {t("Build an AI agent's brain, hands-on", '亲手搭建 AI Agent 的大脑')}
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-200">
-            {t(
-              'Levels, wiring, matrices and a traceable computation chain — understand the core mechanics of a decoder-only Transformer, from tokens to next-token prediction.',
-              '通过关卡、连线、矩阵和可追踪计算链条，从 Token 到 Next Token Prediction 理解 decoder-only Transformer 的核心机制。'
-            )}
-          </p>
-          <div className="mt-7 flex gap-3">
-            <button className="btn focus-ring" onClick={onStart}>{t('Start learning', '开始学习')}</button>
-            <button className="btn-secondary focus-ring" onClick={resetProgress}>{t('Reset progress', '重置进度')}</button>
-          </div>
+    <div className="min-h-screen">
+      <header className="mx-auto flex w-full max-w-[1080px] items-center justify-between px-4 py-4 sm:px-8">
+        <span className="font-serif text-lg tracking-[-0.01em] text-fg">Transformer Quest</span>
+        <div className="flex items-center gap-4">
+          <a
+            className="focus-ring hidden rounded-md text-sm text-muted transition-colors hover:text-fg sm:inline"
+            href="https://github.com/yusongcao2004/transformer-quest"
+          >
+            {t('Source', '源代码')}
+          </a>
+          <LanguageToggle />
         </div>
-        <div className="rounded-lg border border-white/10 bg-ink/70 p-5">
-          <div className="text-sm text-slate-300">{t('Progress', '学习进度')}</div>
-          <div className="mt-3 text-4xl font-black text-white">{progress}%</div>
-          <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-cyanline" style={{ width: `${progress}%` }} />
-          </div>
-          <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-md bg-white/5 p-3"><div className="text-slate-400">XP</div><div className="text-2xl font-bold text-white">{xp}</div></div>
-            <div className="rounded-md bg-white/5 p-3"><div className="text-slate-400">{t('Review next', '最需复习')}</div><div className="text-white">{weakest}</div></div>
-          </div>
-        </div>
-      </section>
+      </header>
 
-      <section className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-        <div className="panel p-5">
-          <h2 className="text-xl font-bold text-white">{t('Level map', '关卡地图')}</h2>
-          <div className="mt-4 grid gap-3">
+      <main className="mx-auto w-full max-w-[1080px] px-4 sm:px-8">
+        <section className="grid items-center gap-10 pb-16 pt-10 sm:pt-16 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:pb-24">
+          <div>
+            <div className="eyebrow">{t('An interactive course · 8 short lessons', '互动课程 · 8 节短课')}</div>
+            <h1 className="mt-4 font-serif text-[2.6rem] font-normal leading-[1.05] tracking-[-0.02em] text-fg sm:text-[3.4rem]">
+              {t('See how a Transformer reads a sentence.', '看懂 Transformer 怎样读一句话。')}
+            </h1>
+            <p className="mt-5 max-w-[46ch] text-[17px] leading-8 text-muted">
+              {t(
+                'Take a small decoder-only Transformer apart one step at a time: tokens, embeddings, attention, the causal mask, the next-word guess. Every number is computed live in your browser, and every lesson lets you change them.',
+                '把一个小型 decoder-only Transformer 一步一步拆开：token、词向量、注意力、因果遮罩，直到猜出下一个词。每个数字都在你的浏览器里实时算出来，每一课都能亲手改。'
+              )}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a className="btn focus-ring" href={hrefFor({ page: 'lesson', id: nextLevel.id })}>
+                {doneCount === 0
+                  ? t('Start with lesson 0', '从第 0 课开始')
+                  : doneCount === levels.length
+                    ? t('Review from lesson 0', '从第 0 课复习')
+                    : t(`Continue with lesson ${nextLevel.id}`, `继续第 ${nextLevel.id} 课`)}
+              </a>
+              {doneCount === 0 && (
+                <a className="focus-ring rounded-md px-2 py-1 text-sm text-muted transition-colors hover:text-fg" href={hrefFor({ page: 'lesson', id: 4 })}>
+                  {t('Jump to self-attention', '直接看自注意力')}
+                </a>
+              )}
+              {doneCount > 0 && (
+                <button className="focus-ring rounded-md px-2 py-1 text-sm text-faint transition-colors hover:text-muted" onClick={reset}>
+                  {t('Reset progress', '重置进度')}
+                </button>
+              )}
+            </div>
+          </div>
+          <HeroAttention />
+        </section>
+
+        <section className="border-t border-line/10 pb-16 pt-8" aria-labelledby="chapters-heading">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 id="chapters-heading" className="font-serif text-2xl text-fg">
+              {t('Lessons', '课程')}
+            </h2>
+            <span className="font-mono text-xs tabular-nums text-faint">
+              {t(`${doneCount} of ${levels.length} done`, `已完成 ${doneCount} / ${levels.length}`)}
+            </span>
+          </div>
+          <div className="mt-3 h-px w-full bg-line/10">
+            <div className="h-px bg-fg transition-[width] duration-500 ease-out" style={{ width: `${(doneCount / levels.length) * 100}%` }} />
+          </div>
+
+          <ol className="mt-2">
             {levels.map((level) => {
               const complete = completedLevels.includes(level.id);
-              const locked = level.id !== 0 && !completedLevels.includes(levels[levels.findIndex((l) => l.id === level.id) - 1]?.id);
               return (
-                <button
-                  key={level.id}
-                  className={`rounded-md border p-3 text-left transition ${complete ? 'border-emerald-300 bg-emerald-400/10' : locked ? 'border-white/10 bg-white/5 opacity-55' : 'border-cyanline/50 bg-tum/20 hover:bg-tum/30'}`}
-                  disabled={locked}
-                  onClick={() => onOpenLevel(level.id)}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-white">Level {level.id}: {tl(level.title)}</span>
-                    <span className="text-sm text-cyanline">{'★'.repeat(starsByLevel[level.id] ?? 0)}</span>
-                  </div>
-                  <p className="mt-1 text-sm text-slate-300">{tl(level.subtitle)}</p>
-                </button>
+                <li key={level.id} className="border-b border-line/[0.07]">
+                  <a
+                    href={hrefFor({ page: 'lesson', id: level.id })}
+                    className="focus-ring group grid w-full grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-3 rounded-md px-2 py-4 text-left transition-colors duration-150 ease-out hover:bg-line/[0.03] sm:grid-cols-[3.5rem_1fr_auto]"
+                  >
+                    <span className="font-mono text-sm tabular-nums text-faint">{String(level.id).padStart(2, '0')}</span>
+                    <span>
+                      <span className="block text-[15px] font-medium text-fg">{tl(level.title)}</span>
+                      <span className="mt-0.5 block text-sm leading-6 text-muted">{tl(level.subtitle)}</span>
+                    </span>
+                    <span className="self-center">
+                      <StatusMark done={complete} />
+                    </span>
+                  </a>
+                </li>
               );
             })}
-          </div>
-        </div>
-        <div className="panel p-5">
-          <h2 className="text-xl font-bold text-white">{t('AI Agent Brain modules', 'AI Agent Brain 模块')}</h2>
-          <div className="mt-4 grid grid-cols-3 gap-3">
-            {Object.entries(moduleLabels).map(([key, label]) => (
-              <ModuleCard
-                key={key}
-                title={tl(label)}
-                subtitle={label[lang === 'en' ? 'zh' : 'en']}
-                unlocked={unlockedModules.includes(key as never)}
-              />
-            ))}
-          </div>
-          <div className="mt-5 rounded-md border border-dashed border-cyanline/40 p-4 text-sm text-slate-300">
-            {t(
-              'Sandbox, Boss Battle and Agent Connection unlock in Phase 2/3. Phase 1 covers the core forward pass.',
-              '自由实验室 Sandbox、Boss Battle 和 Agent Connection 会在 Phase 2/3 解锁。Phase 1 先完成核心 forward pass。'
-            )}
-          </div>
-          <button className="btn mt-5" onClick={() => onOpenLevel(nextLevel.id)}>{t(`Continue: Level ${nextLevel.id}`, `继续：Level ${nextLevel.id}`)}</button>
-        </div>
-      </section>
-    </main>
+          </ol>
+        </section>
+      </main>
+
+      <footer className="mx-auto w-full max-w-[1080px] px-4 pb-12 sm:px-8">
+        <p className="max-w-[68ch] border-t border-line/10 pt-6 text-[13px] leading-6 text-faint">
+          {t(
+            'The model in this course has five dimensions, one block, one attention head and a vocabulary of nine words. Its weights are set by hand, so the arithmetic is real but nothing has been trained. The structure follows Vaswani et al., “Attention Is All You Need” (2017), reduced to a single decoder block.',
+            '本课程里的模型只有 5 维、1 个块、1 个注意力头，词表只有 9 个词。权重是手工设定的：计算过程是真实的，但模型没有经过训练。结构参照 Vaswani 等人 2017 年的论文《Attention Is All You Need》，简化为单个 decoder 块。'
+          )}
+        </p>
+      </footer>
+    </div>
   );
 }
 
 export default function App() {
-  const [activeLevel, setActiveLevel] = useState<LevelId | null>(null);
-  const openNext = () => setActiveLevel((levels.find((level) => !useProgressStore.getState().completedLevels.includes(level.id)) ?? levels[0]).id);
-  if (activeLevel === 0) return <Level0TokenAssembly onBack={() => setActiveLevel(null)} />;
-  if (activeLevel === 1) return <Level1EmbeddingForge onBack={() => setActiveLevel(null)} />;
-  if (activeLevel === 2) return <Level2PositionSignal onBack={() => setActiveLevel(null)} />;
-  if (activeLevel === 3) return <Level3QKVMatching onBack={() => setActiveLevel(null)} />;
-  if (activeLevel === 4) return <Level4SelfAttentionLab onBack={() => setActiveLevel(null)} />;
-  if (activeLevel === 5) return <Level5BlockWorkshop onBack={() => setActiveLevel(null)} />;
-  if (activeLevel === 6) return <Level6CausalMask onBack={() => setActiveLevel(null)} />;
-  if (activeLevel === 7) return <Level7NextToken onBack={() => setActiveLevel(null)} />;
-  return <HomePage onStart={openNext} onOpenLevel={setActiveLevel} />;
+  const route = useRoute();
+  const { lang, tl } = useI18n();
+  useEffect(() => syncDocumentLang(lang), [lang]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.title = route.page === 'lesson' ? `${tl(levels[route.id].title)} · Transformer Quest` : 'Transformer Quest';
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route, lang]);
+  if (route.page === 'lesson') {
+    const Lesson = LESSONS[route.id];
+    return <Lesson key={route.id} />;
+  }
+  return <HomePage />;
 }
