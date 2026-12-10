@@ -1,5 +1,7 @@
 # Transformer Quest
 
+English · [简体中文](README.zh-CN.md) · [Deutsch](README.de.md)
+
 An interactive course that takes a small decoder-only Transformer apart one step at a time. Every number on the page is computed in the browser by the same tiny model, and every lesson lets you change something and watch what follows.
 
 **Open it:** https://yusongcao2004.github.io/transformer-quest/ (English by default, with a 中文 switch; add `?lang=zh` to a link to open it in Chinese)
